@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Add Department {% endblock %}
+
+{% block content %}
+<h1 class="text-center">Add Department</h1>
+<hr>
+<div class="container">
+    <form method="POST" action="{{url_for('add_department_by_admin')}}">
+        <div class="mb-3">
+            <label for="name">Department Name</label>
+            <input type="text" class="form-control" id="name" name="name" required>
+        </div>
+        <div class="mb-3">
+            <label for="description">Description</label>
+            <textarea class="form-control" id="description" name="description" rows="5" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Add Department</button>
+    </form>
+</div>
+{% endblock %}

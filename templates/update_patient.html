@@ -1,0 +1,29 @@
+
+{% extends "base.html" %}
+
+{% block title %}Update Patient History{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2>Update Patient History</h2>
+    <h3>Patient name: {{patient.name}}</h3>
+    <h3>Department: {{doctor.department.name}}</h3>
+    <hr>
+    <form method="POST" action="{{ url_for('update_patient', doctor_id=doctor.doctor_id, patient_id=patient.patient_id, appointment_id=appointment.appointment_id) }}">
+        <div class="mb-3">
+            <label for="diagnosis">Diagnosis</label>
+            <textarea class="form-control" name="diagnosis" id="diagnosis" rows="3" required></textarea>
+        </div>
+        <div class="mb-3">
+            <label for="prescription">Prescription</label>
+            <textarea class="form-control" name="prescription" id="prescription" rows="3" required></textarea>
+        </div>
+        <div class="mb-3">
+            <label for="medicines">Medicines</label>
+            <textarea class="form-control" name="medicines" id="medicines" rows="3" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Update</button>
+    </form>
+</div>
+
+{% endblock %}

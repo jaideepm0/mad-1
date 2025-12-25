@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="container mt-2">
+<div class="d-flex justify-content-between">
+    <h3>Welcome Admin</h3>
+    <a href="{{url_for('logout')}}" class="btn btn-danger">Logout</a>
+</div>
+<hr>
+<div class="d-flex align-items-center">
+    <input type="text" id="search" placeholder="Search for patient/doctor" class="form-control">
+    <button class="btn btn-primary search-button">Search</button>
+</div>
+<hr>
+</div>
+
+<div class="container search-content" style="display:none;">
+    <h3>Search Results</h3>
+    <div id="search-results" class="container table-responsive">
+
+    </div>
+    <button class="btn btn-secondary" id="back-button">Back to Dashboard</button>
+</div>
+<div class="container main-content">
+    <div class="d-flex align-items-center justify-content-around">
+        <h4>Registered doctors</h4>
+        <a href="{{url_for('add_department_by_admin')}}" class="btn btn-success">Add Department</a>
+        <a href="{{url_for('add_doctor_by_admin')}}" class="btn btn-success">Add Doctor</a>
+    </div>
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Doctor Name</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for doctor in doctors %}
+            <tr>
+                <td>{{doctor.name}}</td>
+                <td><a href="{{url_for('doctor_details', doctor_id=doctor.doctor_id)}}">View</a></td>
+                <td><a href="{{url_for('edit_doctor_by_admin', doctor_id=doctor.doctor_id)}}">Edit</a></td>
+                <td>
+                    <form action="{{ url_for('delete_doctor', doctor_id=doctor.doctor_id) }}" method="POST" style="display:inline;">
+                        <button class="btn btn-danger" type="submit" onclick="return confirm('Are you sure?')">Delete</button>
+                    </form>
+                </td>
+                <td>
+                    <form action="{{ url_for('edit_doctor_by_admin', doctor_id=doctor.doctor_id) }}" method="POST" style="display:inline;">
+                        {% if not doctor.black_list %}
+                        <input type="hidden" name="black_list" value="True">
+                        <button class="btn btn-warning" type="submit" onclick="return confirm('Are you sure?')">Black List</button>
+                        {% else %}
+                        <input type="hidden" name="black_list" value="False">
+                        <button class="btn btn-primary" type="submit" onclick="return confirm('Are you  sure?')">Remove from Black List</button>
+                        {% endif %}
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <br>
+    <h4>Registered patients</h4>
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Patient Name</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for patient in patients %}
+            <tr>
+                <td>{{patient.name}}</td>
+                <td><a href="{{url_for('patient_history', patient_id=patient.patient_id)}}">View</a></td>
+                <td>
+                    <form action="{{ url_for('delete_patient', patient_id=patient.patient_id) }}" method="POST" style="display:inline;">
+                        <button class="btn btn-danger" type="submit" onclick="return confirm('Are you sure?')">Delete</button>
+                    </form>
+                </td>
+                <td>
+                    <form action="{{ url_for('edit_patient_by_admin', patient_id=patient.patient_id) }}" method="POST" style="display:inline;">
+                        {% if not patient.black_list %}
+                        <input type="hidden" name="black_list" value="True">
+                        <button class="btn btn-warning" type="submit" onclick="return confirm('Are you sure?')">Black List</button>
+                        {% else %}
+                        <input type="hidden" name="black_list" value="False">
+                        <button class="btn btn-primary" type="submit" onclick="return confirm('Are you  sure?')">Remove from Black List</button>
+                        {% endif %}
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <br>
+    <h4>All Appointments</h4>
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Doctor Name</th>
+                <th>Patient Name</th>
+                <th>Status</th>
+                <th>Slot</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for appointment in appointments %}
+            <tr>
+                <td>{{appointment.appointment_id}}</td>
+                <td>{{appointment.doctor.name}}</td>
+                <td>{{appointment.patient.name}}</td>
+                <td>{{appointment.status}}</td>
+                <td>{{appointment.slot}}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <br>
+    <h4>Departments</h4>
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Department Name</th>
+                <th>View</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for department in departments %}
+            <tr>
+                <td>{{department.name}}</td>
+                <td><a href="{{url_for('view_department', department_id=department.department_id)}}">View</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+    var main_content  = document.querySelector('.main-content');
+    var search_content  = document.querySelector('.search-content');
+    var search_button = document.querySelector('.search-button');
+    var search_input = document.querySelector('#search');
+    var search_results = document.querySelector('#search-results');
+    var back_button = document.querySelector('#back-button');
+    
+    back_button.onclick = function() {
+        search_content.style.display = 'none';
+        main_content.style.display = '';
+    }
+
+    search_button.onclick = function() {
+        var query = search_input.value.trim();
+        if (query === "") {
+            alert("Please enter what you want to search for");
+            return;
+        }
+        const url = `/api/search/admin?query=${encodeURIComponent(query)}`;
+        fetch(url, {
+            method: 'GET'
+            }
+        ).then(response => response.json()).then(
+            data => {
+                var patients = data.patients;
+                var doctors = data.doctors;
+                var result_html = ``;
+                
+                if(patients.length === 0 && doctors.length === 0) {
+                    result_html = `<p>No results found.</p>`;
+                }
+                
+                if (doctors.length > 0) {
+                    result_html += `<h4>Doctors</h4>
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Specialization</th>
+                                <th>Department</th>
+                                <th>Experience</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                    `;
+                    doctors.forEach(doctor =>  {
+                        result_html += `
+                            <tr>
+                                <td>${doctor.name}</td>
+                                <td>${doctor.specialization}</td>
+                                <td>${doctor.department}</td>
+                                <td>${doctor.experience} years</td>
+                            </tr>
+                        `;
+                    })
+                    result_html += `
+                        </tbody>
+                    </table>`;
+                }
+
+                if(patients.length > 0) {
+                    result_html += `<h4>Patients</h4>
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                    `;
+                    patients.forEach(patient =>  {
+                        result_html += `
+                            <tr>
+                                <td>${patient.name}</td>
+                                <td>${patient.email}</td>
+                            </tr>
+                        `;
+                    })
+                    result_html += `
+                        </tbody>
+                    </table>`;
+                }
+
+                search_results.innerHTML = result_html;
+                main_content.style.display = 'none';
+                search_content.style.display = '';
+            }).catch(
+                error => {
+                    console.error('Error:', error);
+                    alert('An error occurred while searching');
+                }
+            ).catch(
+                error => {
+                    console.error('Error:', error);
+                    alert('An error occurred while searching');
+                }
+            );
+    }
+    
+</script>
+
+{% endblock %}

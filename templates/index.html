@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %} Home page {% endblock %}
+
+{% block content %}
+<div class="container text-center">
+    <h1>Hospital Management System Application</h1>
+    <div class="d-flex justify-content-center">
+        <a href="{{ url_for('login') }}" class="btn btn-primary m-2">Login</a>
+        <a href="{{ url_for('register') }}" class="btn btn-success m-2">Register</a>
+    </div>
+</div>
+<div class="container">
+    <ul>
+        <li>You can access your dashboard after logging in.</li>
+        <li>Book appointments with doctors. on available time slots</li>
+        <li>Inspect your medical history and treatment records.</li>
+    </ul>
+</div>
+{% endblock %}

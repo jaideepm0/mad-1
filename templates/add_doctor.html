@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Add Doctor{% endblock %}
+
+{% block content %}
+<h3 class="text-center">Add Doctor</h1>
+<hr>
+<div class="container">
+    <form method="POST" action="{{ url_for('add_doctor_by_admin') }}" class="form-horizontal">
+        <div class="mb-3">
+            <label for="name">Name</label>
+            <input type="text" class="form-control" id="name" name="name" required>
+        </div>
+        <div class="mb-3">
+            <label for="email">Email</label>
+            <input type="email" class="form-control" id="email" name="email" required>
+        </div>
+        <div class="mb-3">
+            <label for="password">Password</label>
+            <input type="password" class="form-control" id="password" name="password" required>
+        </div>
+        <div class="mb-3">
+            <label for="department_id">Department</label>
+            <select class="form-control" id="department_id" name="department_id" required>
+                {% for department in departments %}
+                <option value="{{ department.department_id }}">{{ department.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="mb-3">
+            <label for="experience">Experience (in years)</label>
+            <input type="number" class="form-control" id="experience" name="experience" required>
+        </div>
+        <div class="mb-3">
+            <label for="specialization">Specialization</label>
+            <input type="text" class="form-control" id="specialization" name="specialization" required>
+        </div>
+        <div class="mb-3">
+            <label for="description">Description</label>
+            <textarea class="form-control" id="description" name="description" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Add Doctor</button>
+    </form>
+</div>
+{% endblock %}

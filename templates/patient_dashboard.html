@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Dashboard{% endblock %}
+
+{% block content %}
+<div class="container mt-2">
+    <div class="d-flex justify-content-around">
+        <h3> Welcome {{ patient.name }}</h3>
+        <a href="{{url_for('logout')}}" class="btn btn-danger">Logout</a>
+    </div>
+
+    <a href="{{ url_for('edit_patient', patient_id=patient.patient_id) }}" class="btn btn-secondary">Edit Profile</a>
+    <a href="{{url_for('patient_history', patient_id=patient.patient_id)}} " class="btn btn-primary">View Medical History</a>
+    <hr>
+    <div class="d-flex align-items-center">
+        <input type="text" id="search" placeholder="Search for doctor/specialization" class="form-control">
+        <button class="btn btn-primary search-button">Search</button>
+    </div>
+</div>
+
+<hr>
+
+<div class="search-content container" style="display: none;">
+    <h3>Search Results</h3>
+    <div class="container search-results table-responsive">
+
+    </div>
+    <button class="btn btn-secondary" id="back-button">Back to Dashboard</button>
+</div>
+
+<div class="container main-content">
+    <div class="container">
+        <h3>Departments</h3>
+        <hr> 
+        {% for department in departments %}
+            <div class="container">
+                <h5 >{{ department.name }}</h5>
+                <a href="{{url_for('view_department', department_id=department.department_id)}}" class="btn btn-primary">view details</a>
+            </div>
+            <hr>
+        {% endfor %}
+    </div>
+
+    <div class="container">
+    <h3>All Appointments</h3>
+    <hr>
+    <ul>
+        {% for appointment in patient.appointments %}
+            {% if appointment.status == 'Completed' %}
+                <li>Appointment on {{appointment.slot}}</li>
+                <li>Status: Completed</li>
+            {% endif %}
+            {% if appointment.status == 'Booked' %}
+                <li>Appointment on {{appointment.slot}}</li>
+                <li>Status: Scheduled</li>
+                <form action="{{ url_for('cancel_appointment', appointment_id=appointment.appointment_id) }}" method="post" style="display:inline;">
+                    <button type="submit" class="btn btn-danger">Cancel</button>
+                </form>
+            {% endif %}
+            {% if appointment.status == 'Cancelled' %}
+                <li>Appointment on {{appointment.slot}}</li>
+                <li>Status: Cancelled</li>
+            {% endif %}
+            <hr>
+        {% endfor %}
+    </ul>
+    </div>
+</div>
+
+<script>
+    var search_button = document.querySelector('.search-button');
+    var search_input = document.querySelector('#search');
+    var search_content = document.querySelector('.search-content');
+    var main_content = document.querySelector('.main-content');
+    var search_results = document.querySelector('.search-results');
+    var back_button = document.querySelector('#back-button');
+
+    back_button.onclick = function() {
+        search_content.style.display = 'none';
+        main_content.style.display = '';
+    }
+
+    search_button.onclick = function() {
+
+        var query = search_input.value.trim();
+        if (query === ''){
+            alert('Please enter what you want to search for');
+            return;
+        }
+        var search_url = `/api/search/patient?query=${encodeURIComponent(query)}`
+        fetch(search_url, {
+            method: 'GET'
+        }).then(response => response.json()).then(
+            data => {
+                doctors = data.doctors;
+                if (doctors.length === 0){
+                    results_html = '<p>No doctors found.</p>';
+                }
+                else{
+                    var results_html = `<table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Doctor Name</th>
+                                <th>Specialization</th>
+                                <th>Department</th>
+                                <th>Experience</th>
+                            </tr>
+                        </thead>
+                        <tbody>`;
+
+                    doctors.forEach(doctor => {
+                        results_html += `
+                            <tr>
+                                <td>${doctor.name}</td>
+                                <td>${doctor.specialization}</td>
+                                <td>${doctor.department}</td>
+                                <td>${doctor.experience} years</td>
+                            </tr>
+                        `;
+                    });
+
+                    results_html += `</tbody></table>`;
+                }
+                search_results.innerHTML = results_html;
+                main_content.style.display = 'none';
+                search_content.style.display = '';
+            }
+        )
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,131 @@
+openapi: 3.0.3
+info:
+  title: Hospital Search API
+  version: 1.0.0
+
+paths:
+  /api/search/admin:
+    get:
+      summary: Search patients and doctors
+      description: Returns patients and doctors whose names contain the query string.
+      parameters:
+        - in: query
+          name: query
+          required: false
+          schema:
+            type: string
+          description: Search term. If missing or empty, empty arrays are returned.
+      responses:
+        "200":
+          description: Search results
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  patients:
+                    type: array
+                    items:
+                      type: object
+                  doctors:
+                    type: array
+                    items:
+                      type: object
+
+  /api/search/patient:
+    get:
+      summary: Search doctors
+      description: Returns doctors whose name or specialization contain the query string.
+      parameters:
+        - in: query
+          name: query
+          required: false
+          schema:
+            type: string
+          description: Search term. If missing or empty, an empty array is returned.
+      responses:
+        "200":
+          description: Search results
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  doctors:
+                    type: array
+                    items:
+                      type: object
+
+  /api/doctor:
+    get:
+      summary: Get doctor details
+      description: >
+        Returns a list of doctors.
+        If doctor_id is provided, returns at most one doctor matching that ID and ignores doctor_name.
+        If doctor_id is not provided and doctor_name is provided, returns doctors whose name or specialization
+        contains the given string (case-insensitive).
+        If neither doctor_id nor doctor_name is provided, an empty list is returned.
+      parameters:
+        - in: query
+          name: doctor_id
+          required: false
+          schema:
+            type: string
+          description: Filter by exact doctor ID.
+        - in: query
+          name: doctor_name
+          required: false
+          schema:
+            type: string
+          description: >
+            Filter by partial match on doctor name or specialization (case-insensitive).
+            Ignored if doctor_id is provided.
+      responses:
+        "200":
+          description: Doctor details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  doctors:
+                    type: array
+                    items:
+                      type: object
+
+  /api/patient:
+    get:
+      summary: Get patient details
+      description: >
+        Returns a list of patients.
+        If patient_id is provided, returns at most one patient matching that ID and ignores patient_name.
+        If patient_id is not provided and patient_name is provided, returns patients whose name contains
+        the given string (case-insensitive).
+        If neither patient_id nor patient_name is provided, an empty list is returned.
+      parameters:
+        - in: query
+          name: patient_id
+          required: false
+          schema:
+            type: string
+          description: Filter by exact patient ID.
+        - in: query
+          name: patient_name
+          required: false
+          schema:
+            type: string
+          description: >
+            Filter by partial match on patient name (case-insensitive).
+            Ignored if patient_id is provided.
+      responses:
+        "200":
+          description: Patient details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  patients:
+                    type: array
+                    items:
+                      type: object

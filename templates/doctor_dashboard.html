@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Doctor Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-around mt-2">
+    <h3 class="text-center">Doctor Dashboard</h3>
+    <a href="{{url_for('logout')}}" class="btn btn-danger">Logout</a>
+</div>
+<hr>
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center">
+        <h3>Welcome {{ doctor.name }}</h3>
+        <h4 class="mt-4">Upcoming appointments</h4>
+    </div>
+    <br>
+    {% set scheduled = appointments | selectattr('status', 'equalto', 'Booked') | list %}
+    {% if scheduled %}
+    <div class="table-responsive mt-3">
+        <table class="table table-striped table-bordered">
+            <thead class="thead-light">
+                <tr>
+                    <th>Appointment ID</th>
+                    <th>Patient Name</th>
+                    <th>Date & Time</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for appointment in scheduled %}
+                <tr>
+                    <td>{{ appointment.appointment_id }}</td>
+                    <td>{{ appointment.patient.name }}</td>
+                    <td>{{ appointment.slot }}</td>
+                    <td>
+                        <a href="{{ url_for('update_patient', appointment_id=appointment.appointment_id, doctor_id=appointment.doctor_id, patient_id=appointment.patient_id) }}" class="btn btn-primary">Complete</a>
+                        <form method="POST" action="{{url_for('cancel_appointment', appointment_id=appointment.appointment_id)}}">
+                            <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure you want to cancel this appointment?');">Cancel</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="">No upcoming appointments.</p>
+    {% endif %}
+    <br>
+    <div class="d-flex justify-content-between align-items-center">
+        <h3 class="mt-4">Assigned Patients</h3>
+    </div>
+    <br>
+    <div class="table-responsive mt-3">
+        <table class="table table-striped table-bordered">
+            <thead>
+                <tr>
+                    <th>Patient name</th>
+                    <th>View</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for patient in patients %}
+                <tr>
+                    <td>{{ patient.name }}</td>
+                    <td><a href="{{url_for('patient_history', patient_id=patient.patient_id)}}" class="btn btn-primary">View</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <br>
+    <a class="btn btn-primary" href="{{ url_for('doctor_availability', doctor_id=doctor.doctor_id) }}">Provide Availability</a>
+    <br>
+{% endblock %}

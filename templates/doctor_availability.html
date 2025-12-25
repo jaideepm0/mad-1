@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Doctor Availability{% endblock %}
+
+{% block content %}
+<div class="container table-responsive">
+    <h1 class="mt-4">Doctor Availability</h1>
+
+    <form method="POST">
+
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Morning Slot</th>
+                    <th>Afternoon Slot</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+            {% for morning, afternoon in next_days %}
+
+                {% set date = morning.split(' ')[0] %}
+                {% set morning_time = morning.split(' ')[1] %}
+                {% set afternoon_time = afternoon.split(' ')[1] %}
+
+                <tr>
+                    <td>{{ date }}</td>
+                    <td>
+                        <input type="hidden" name="slots" value="{{ morning }}">
+                        <input type="hidden"
+                                name="status"
+                                class="slot-status slot-{{ loop.index0 }}-m"
+                                value="{{morning}}|{{ 'busy' if morning not in free_slots else 'free' }}">
+
+                        <button type="button"
+                                class="btn {% if morning not in free_slots %}btn-danger{% else %}btn-success{% endif %} slot-{{ loop.index0 }}-m slot-button">
+                            {{ morning_time }}
+                        </button>
+
+                    </td>
+                    <td>
+                        <input type="hidden" name="slots" value="{{ afternoon }}">
+                        <input type="hidden"
+                                name="status"
+                                class="slot-status slot-{{ loop.index0 }}-a"
+                                value="{{afternoon}}|{{ 'busy' if afternoon not in free_slots else 'free' }}">
+
+                        <button type="button"
+                                class="btn {% if afternoon not in free_slots %}btn-danger{% else %}btn-success{% endif %} slot-{{ loop.index0 }}-a slot-button">
+                            {{ afternoon_time }}
+                        </button>
+                    </td>
+
+                </tr>
+            {% endfor %}
+
+            </tbody>
+        </table>
+
+        <button class="btn btn-primary mt-3" type="submit">Save</button>
+
+    </form>
+</div>
+
+
+<script>
+    // change the button color and hidden input value on click for each slot button
+    document.querySelectorAll('.slot-button').forEach(
+        function(button) {
+            button.addEventListener('click', function() {
+                const classes = button.classList;
+                let slotClass = '';
+                classes.forEach(function(c) {
+                    if (c.startsWith('slot-') && c !== 'slot-button') {
+                        slotClass = c;
+                    }
+                });
+                
+                console.log(slotClass);
+                const statusInput = document.querySelector('.' + slotClass + '.slot-status');
+                console.log(statusInput.value);
+                if (button.classList.contains('btn-success')) {
+                    button.classList.remove('btn-success');
+                    button.classList.add('btn-danger');
+                    statusInput.value = statusInput.value.replace('free', 'busy');
+                } else {
+                    button.classList.remove('btn-danger');
+                    button.classList.add('btn-success');
+                    statusInput.value = statusInput.value.replace('busy', 'free');
+                }
+                console.log(statusInput.value);
+
+            });
+        }
+    )
+
+</script>
+
+{% endblock %}

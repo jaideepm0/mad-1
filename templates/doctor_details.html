@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Doctor Details{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="text-center">Doctor Information</h1>
+    {% if doctor.black_list %}
+    <div class="alert alert-danger">
+        <strong>Warning!</strong> This doctor is blacklisted.
+    </div>
+    {% endif %}
+    <ul>
+        <li>{{doctor.name}} works at Department of {{doctor.department.name}}</li>
+        <li>He has a overall experience of {{doctor.experience}}</li>
+        <li>{{doctor.name}} specializes in {{doctor.specialization}}</li>
+    </ul>
+    About Doctor:
+    <p>{{doctor.description}}</p>
+</div>
+{% endblock %}

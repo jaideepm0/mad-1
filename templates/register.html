@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %} Register {% endblock %}
+
+
+
+{% block content %}
+
+    <div class="container">
+        <h2 class="text-center">Register</h2>
+        <form method="POST" action="/register" onsubmit="return validate()" class="mx-auto" style="max-width: 400px;">
+            <div class="mb-3">
+                <label for="email" class="form-label">Email</label>
+                <input type="email" class="form-control" id="email" name="email" required>
+            </div>
+            <div class="mb-3">
+                <label for="name" class="form-label">Name</label>
+                <input type="text" class="form-control" id="name" name="name" required>
+            </div>
+            <div class="mb-3">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" class="form-control" id="password" name="password" required>
+            </div>
+            <div class="mb-3">
+                <label for="confirm_password" class="form-label">Confirm Password</label>
+                <input type="password" class="form-control" id="confirm_password" name="confirm_password" required>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Register</button>
+            <br><br>
+            Already have an account? <a href="/login">Login here</a>.
+        </form>
+    </div>
+
+    {% set messages = get_flashed_messages() %}
+    {% if messages %}
+        <div class="alert alert-info mt-3">
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <script>
+        function validate(){
+            var password = document.getElementById("password").value;
+            var confirm_password = document.getElementById("confirm_password").value;
+            if(password != confirm_password){
+                alert("Passwords do not match.");
+                return false;
+            }
+            return true;
+        }
+    </script>
+
+{% endblock %}

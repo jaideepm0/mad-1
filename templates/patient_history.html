@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Patient History{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 class="text-center">Patient History</h2>
+
+    <p>Patient name: {{patient.name}}</p>
+
+    {% if patient.treatments %}
+        {% set treatments = patient.treatments %}
+        <div class="container table-responsive">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Visit No</th>
+                        <th>Doctor</th>
+                        <th>diagnosis</th>
+                        <th>prescription</th>
+                        <th>medicines</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for treatment in treatments %}
+
+                    <tr>
+                        <td>{{ treatment.visit_no }}</td>
+                        <td>{{ treatment.doctor.name }}</td>
+                        <td>{{ treatment.diagnosis }}</td>
+                        <td>{{ treatment.prescription }}</td>
+                        <td>{{ treatment.medicines }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>No treatment history available for this patient.</p>
+    {% endif %}
+</div>
+{% endblock %}
